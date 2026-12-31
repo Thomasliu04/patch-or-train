@@ -1,0 +1,7 @@
+{"seed": 0, "round": 0, "phys": 36969, "decisions": 9314, "episodes": 189, "ret": 60.2, "loss": 0.3106, "sec": 87}
+{"seed": 0, "round": 1, "phys": 73630, "decisions": 18583, "episodes": 472, "ret": -433.6, "loss": 0.2881, "sec": 299}
+{"seed": 1, "round": 0, "phys": 36965, "decisions": 9308, "episodes": 196, "ret": 45.8, "loss": 0.3302, "sec": 86}
+{"seed": 1, "round": 1, "phys": 73534, "decisions": 18563, "episodes": 477, "ret": -423.6, "loss": 0.2979, "sec": 315}
+{"seed": 1, "round": 2, "phys": 110362, "decisions": 27894, "episodes": 826, "ret": -153.7, "loss": 0.2676, "sec": 592}
+{"seed": 2, "round": 0, "phys": 37006, "decisions": 9330, "episodes": 198, "ret": 59.3, "loss": 0.3115, "sec": 80}
+{"seed": 2, "round": 1, "phys": 73560, "decisions": 18579, "episodes": 483, "ret": -407.8, "loss": 0.2748, "sec": 295}

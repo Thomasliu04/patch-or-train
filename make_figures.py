@@ -55,4 +55,13 @@ def draw():
     for d in L:A.setdefault(d["version"][:-3],[]).append(d)
     k=sorted(A,key=lambda s:int(s[1:]));y=[100*sum(d["success"]*d["n"] for d in A[v])/sum(d["n"] for d in A[v]) for v in k]
     fig,ax=plt.subplots(figsize=(7.5,3.2));ax.plot(range(len(k)),y,color=CODE,lw=2,marker="o");ax.set_xticks(range(len(k)),k,fontsize=8);ax.set_ylim(-3,100);ax.set_ylabel(T_("Training success (%) / 训练局成功率（%）"));ax.set_title(T_("Pixel rule code, version by version / 画面版规则代码每一版"));save("5_pixel_versions")
+    # 6 hybrid
+    for d in J("exp3_hybrid/results/test3.jsonl"): D[d["who"]].append(d["R"]>=200)
+    fig,ax=plt.subplots(figsize=(7.5,3.4));ref=r("code-state")[0]
+    for x,(n,c,k) in enumerate((("PPO",NN,"ppo-pixel"),("Rule code / 规则代码",CODE,"code-pixel"),("Hybrid / 混合版","#1a9e77","hybrid"))):
+        v=r(k);ax.bar(x,np.mean(v),.5,color=c);ax.text(x,np.mean(v)/2,f"{np.mean(v):.1f}",ha="center",color="white",fontsize=12,weight="bold")
+        if len(v)>1:ax.scatter([x]*len(v),v,s=16,color="#333",zorder=3)
+        ax.text(x,-9,T_(n),ha="center")
+    ax.axhline(ref,color="#6b6a64",ls="--",lw=1.2);ax.text(-.25,ref+5,T_(f"Same rules with exact state: {ref:.1f} / 同一套规则拿到准确状态量：{ref:.1f}"),color="#52514c")
+    ax.set_xticks([]);ax.set_ylim(0,112);ax.set_ylabel(T_("Success rate (%) / 成功率（%）"));ax.set_title(T_("All three see only the image (dots: random seeds) / 三者都只看画面（黑点：各随机种子）"));save("6_hybrid")
 for LANG in ("en","zh"): draw()

@@ -2,16 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**Patch the code, or train the network?** Two small experiments on LunarLander compare two ways to improve a policy:
+**Patch the code, or train the network?** Three small experiments on LunarLander compare two ways to improve a policy:
 
 - **PPO** trains a neural network with gradients.
 - **Rule code** is a short program. An AI coding agent reads its failures and rewrites it, with no gradients.
+- **Hybrid** (experiment 3) uses a small network to read the image and rule code to decide.
 
 ## Summary
 
 - **Gravity changed, no adaptation:** PPO was sturdier under heavier gravity (65.5% against 46.0% success at -14).
 - **After about 49k steps of adaptation:** the rule code recovered better (95.0% against 78.0% at -14, 98.5% against 68.2% at -2).
 - **Images instead of numbers:** both got worse, and the code stayed ahead (87.0% against 56.5%). We had guessed its advantage would disappear. On these simple images it did not, but the code took far more work to write.
+- **A network to see, code to decide:** this hybrid reached 95.3% from images, close to the 97.0% the same rules get from exact numbers. Its network was trained on the simulator's true state, help the other two did not have.
 
 These are small experiments on one simple environment, with a single rule-code run. Treat them as a hint, not a general result.
 
@@ -23,6 +25,7 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 
 1. **Gravity:** when the physics changes, which one copes better, before and after a little adaptation?
 2. **Pixels:** does the code's advantage survive when it sees only an image instead of 8 clean numbers?
+3. **Hybrid:** if a small network does the seeing, can the simple rules get back to their original score?
 
 ## Design
 
@@ -41,6 +44,12 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 **Experiment 2.** Same physics, with each action held for 4 frames. One group sees the 8 state numbers. The other sees only the last four 120×80 grayscale images, and has to work out position, tilt, speed and ground contact from pixels.
 
 <p align="center"><img src="figures/pixel_sample.png" width="420" alt="The 120x80 image, enlarged"><br><em>What the pixel group sees, enlarged</em></p>
+
+**Experiment 3.** Same images and physics as experiment 2. A small network (about 404k parameters) turns the last four images into the 8 state numbers. The 503-byte rules from experiment 1 then choose the action, unchanged.
+
+- **Training:** the network learns by supervised learning, with the simulator's true state as the answer. The rules fly the first quarter of the data using the true state. The hybrid flies the rest itself, so the network also sees the situations its own mistakes lead to.
+- **Budget:** about 147k physics steps per network, the same as the pixel rule code used in total. There are 3 random seeds.
+- **One hand-written step:** the network sees a 32×32 window around the brightest pixels, not the full image.
 
 ## Results 1: changing gravity
 
@@ -78,7 +87,29 @@ Each PPO run made 1M decisions, up to 4M physics steps. The pixel code used abou
 
 **Progress was not steady.** p8 looked like 18/20, but 40 more episodes gave 27/40. The final candidates were therefore checked on at least 40 episodes each.
 
+## Results 3: a network to see, code to decide
+
+**The hybrid recovered most of what the rule code lost.** It reached 95.3% on the 200 test episodes, against 87.0% for pure code on the same images.
+
+| Success over 200 test episodes | Input | Success |
+|---|---|---:|
+| PPO, mean of 3 seeds | image | 56.5% |
+| Rule code | image | 87.0% |
+| **Hybrid, mean of 3 seeds** | image | **95.3%** (95.5%, 94.0%, 96.5%) |
+| Rule code | 8 state numbers | 97.0% |
+
+![Hybrid](figures/en/6_hybrid.png)
+
+**This suggests the pure code's weak spot was seeing, not deciding.** The decision rules are the original ones from experiment 1, and a better reading of the image was enough to bring most of the score back.
+
+**The small remaining gap seems to come from motion and tilt.** On 100 validation episodes per network, we replaced one reading at a time with its true value. Success went from 93.3% to 96.7% with true velocity, 96.0% with true tilt and 95.7% with true spin. True position or ground contact changed little. These differences are only a few points, so treat them as a hint.
+
+**The first network failed to learn in time.** It read the full image, and training was too slow on this CPU, so we stopped it before it finished. The 32×32 window made the readings far more accurate for the same training time.
+
 ## Limitations
+
+- **The hybrid had the most help.** Its network was trained on the simulator's true state, which neither PPO nor the pure pixel code learned from. A real robot would need sensors or labelled images for this. So 95.3% against 56.5% does not show that hybrids beat PPO in general.
+- **The hybrid's 147k steps leave out design work.** The stopped first version and the comparison of network designs used roughly another 300k steps.
 
 - **One rule-code run.** PPO has 3 seeds; the code has a single history, so another run could turn out differently.
 - **The agent had prior knowledge.** Claude knew this environment and control basics beforehand, so 8k against 690k steps is not a fair from-scratch comparison. It did not open the built-in controller's source.
@@ -105,6 +136,10 @@ cd ../exp2_pixels
 python test2.py code-pixel 0 1 20        # 20 test episodes from pixels
 python train_pix.py 1 1 1000000          # pixel PPO, about 80 minutes on 4 cores with 3 seeds in parallel
 python train_pix.py 0 1 1000000 g99      # state PPO, discount 0.99
+
+cd ../exp3_hybrid
+python hybrid.py val 0 20                # hybrid, 20 validation episodes
+python hybrid.py train 0                 # train its network, about 15 minutes
 ```
 
 Test scripts append to `results/*.jsonl`.
@@ -113,6 +148,7 @@ Test scripts append to `results/*.jsonl`.
 |---|---|
 | `exp1_gravity/hl/` | `v0`–`v4` at gravity -10; `g14_v5`–`v9` and `g2_v5`–`v7` after the change |
 | `exp2_pixels/hl/` | `p0`–`p21`; `p20` is the version tested |
+| `exp3_hybrid/` | `hybrid.py` is the whole system, `rules.py` the unchanged rules, `oracle.py` the true-value check, `full_image_attempt.py` the stopped first version |
 | `*/results/`, `*/models/` | Raw scores and trained networks |
 
 The first comment line of each rule-code version says which failure it fixes. Code comments are in Chinese.

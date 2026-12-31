@@ -1,0 +1,4 @@
+{"seed": 2, "round": 0, "phys": 37006, "decisions": 9330, "episodes": 198, "ret": 59.3, "loss": 0.1293, "sec": 68}
+{"seed": 2, "round": 1, "phys": 73602, "decisions": 18548, "episodes": 377, "ret": 115.4, "loss": 0.0901, "sec": 211}
+{"seed": 2, "round": 2, "phys": 110456, "decisions": 27829, "episodes": 551, "ret": 135.0, "loss": 0.065, "sec": 385}
+{"seed": 2, "round": 3, "phys": 147154, "decisions": 37065, "episodes": 709, "ret": 164.2, "loss": 0.0428, "sec": 850}
