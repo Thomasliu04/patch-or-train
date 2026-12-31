@@ -2,11 +2,11 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**Patch the code, or train the network?** Three small experiments on LunarLander compare two ways to improve a policy:
+**Patch the code, or train the network?** Four small experiments on LunarLander compare two ways to improve a policy:
 
 - **PPO** trains a neural network with gradients.
 - **Rule code** is a short program. An AI coding agent reads its failures and rewrites it, with no gradients.
-- **Hybrid** (experiment 3) uses a small network to read the image and rule code to decide.
+- **Hybrid** (experiments 3 and 4) uses a small network to read the image and rule code to decide.
 
 ## Summary
 
@@ -14,6 +14,7 @@
 - **After about 49k steps of adaptation:** the rule code recovered better (95.0% against 78.0% at -14, 98.5% against 68.2% at -2).
 - **Images instead of numbers:** both got worse, and the code stayed ahead (87.0% against 56.5%). We had guessed its advantage would disappear. On these simple images it did not, but the code took far more work to write.
 - **A network to see, code to decide:** this hybrid reached 95.3% from images, close to the 97.0% the same rules get from exact numbers. Its network was trained on the simulator's true state, help the other two did not have.
+- **New picture style:** both image systems fell to 0%. Editing code recovered with far fewer steps (76.5% after about 1k steps, against 41.8% for retraining after 3k). By about 49k steps they were level (84.0% and 82.7%).
 
 These are small experiments on one simple environment, with a single rule-code run. Treat them as a hint, not a general result.
 
@@ -26,6 +27,7 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 1. **Gravity:** when the physics changes, which one copes better, before and after a little adaptation?
 2. **Pixels:** does the code's advantage survive when it sees only an image instead of 8 clean numbers?
 3. **Hybrid:** if a small network does the seeing, can the simple rules get back to their original score?
+4. **New style:** when the picture changes, is it faster to retrain the network or edit the code?
 
 ## Design
 
@@ -50,6 +52,13 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 - **Training:** the network learns by supervised learning, with the simulator's true state as the answer. The rules fly the first quarter of the data using the true state. The hybrid flies the rest itself, so the network also sees the situations its own mistakes lead to.
 - **Budget:** about 147k physics steps per network, the same as the pixel rule code used in total. There are 3 random seeds.
 - **One hand-written step:** the network sees a 32×32 window around the brightest pixels, not the full image.
+
+**Experiment 4.** Same physics, new picture: bright sky, random clouds, textured ground, a dark lander and noise in every frame. The style was fixed before either side began adapting. Each side may use up to about 49k physics steps.
+
+- **Editing code:** the agent revises the pure pixel code from experiment 2.
+- **Retraining:** the hybrid's network from experiment 3 is trained further on the new images, again with the simulator's true state as the answer. Its hand-written window step looked for bright pixels, so one edit made it look for dark ones. The decision rules stay the same. There are 3 seeds.
+
+<p align="center"><img src="figures/style_change.png" width="480" alt="Old style above, new style below"><br><em>Old style (top) and new style (bottom), same moments</em></p>
 
 ## Results 1: changing gravity
 
@@ -106,7 +115,27 @@ Each PPO run made 1M decisions, up to 4M physics steps. The pixel code used abou
 
 **The first network failed to learn in time.** It read the full image, and training was too slow on this CPU, so we stopped it before it finished. The 32×32 window made the readings far more accurate for the same training time.
 
+## Results 4: a new picture style
+
+**Editing code recovered with far fewer steps, then the two ended level.** With no changes, both scored 0%.
+
+![Recovery](figures/en/7_style_recovery.png)
+
+| Success over 200 test episodes | Old style | New style, unchanged | After up to 49k steps |
+|---|---:|---:|---:|
+| Pure pixel code | 87.0% | 0% | 84.0% |
+| Hybrid, mean of 3 seeds | 95.3% | 0% | 82.7% (85.0%, 81.5%, 81.5%) |
+
+**One edit did most of the work.** The first revision (`d1`) was written after watching about 1,100 steps of failure and reached 76.5%. It adds a "translation" step that turns each new frame back into the old style, and leaves the rest of the code alone. Three later revisions scored between 84.0% and 88.5%, too close together to rank. `d4`, the last one, was chosen as the final version before any testing.
+
+**The network improved steadily but slowly.** It went from 41.8% at 3k steps to 73.5% at 24k and 82.7% at 49k. It was still rising, so more steps might bring it closer to its old 95.3%.
+
+**The same translation also rescued the hybrid without any retraining.** Placed in front of the unchanged experiment 3 network, it gave 81.3% (80.0%, 82.5%, 81.5%), about the same as 49k steps of retraining.
+
 ## Limitations
+
+- **In experiment 4, one agent played every part.** Claude designed the new style and wrote both fixes, so it already knew how the images were drawn, including the lander's colours. A less familiar change could be harder to fix in code.
+- **"Faster" means fewer environment steps.** Retraining took about 10 minutes of computing per network. The agent's own time and tokens were not measured. The code side also looked at a few preview episodes that are not in its step log (at most about 1,100 steps, mostly before `d1`); including them it stays within the 49k budget. The style is just one example.
 
 - **The hybrid had the most help.** Its network was trained on the simulator's true state, which neither PPO nor the pure pixel code learned from. A real robot would need sensors or labelled images for this. So 95.3% against 56.5% does not show that hybrids beat PPO in general.
 - **The hybrid's 147k steps leave out design work.** The stopped first version and the comparison of network designs used roughly another 300k steps.
@@ -140,6 +169,10 @@ python train_pix.py 0 1 1000000 g99      # state PPO, discount 0.99
 cd ../exp3_hybrid
 python hybrid.py val 0 20                # hybrid, 20 validation episodes
 python hybrid.py train 0                 # train its network, about 15 minutes
+
+cd ../exp4_style
+python code_test.py d4 20                # edited code on the new style, 20 test episodes
+python retrain.py val 0 49 20            # retrained hybrid, 20 validation episodes
 ```
 
 Test scripts append to `results/*.jsonl`.
@@ -149,6 +182,7 @@ Test scripts append to `results/*.jsonl`.
 | `exp1_gravity/hl/` | `v0`–`v4` at gravity -10; `g14_v5`–`v9` and `g2_v5`–`v7` after the change |
 | `exp2_pixels/hl/` | `p0`–`p21`; `p20` is the version tested |
 | `exp3_hybrid/` | `hybrid.py` is the whole system, `rules.py` the unchanged rules, `oracle.py` the true-value check, `full_image_attempt.py` the stopped first version |
+| `exp4_style/` | `style.py` draws the new style, `hl/d0`–`d4` are the code versions (`d0` is `p20`), `retrain.py` is the network side |
 | `*/results/`, `*/models/` | Raw scores and trained networks |
 
 The first comment line of each rule-code version says which failure it fixes. Code comments are in Chinese.

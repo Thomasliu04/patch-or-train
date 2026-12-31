@@ -1,0 +1,7 @@
+{"version": "d0.py", "n": 10, "mean": -192.1, "success": 0.0, "land": 0.0, "phys": 1076, "cum": 1076, "bytes": 4730}
+{"version": "d1.py", "n": 20, "mean": 214.4, "success": 0.75, "land": 0.85, "phys": 5485, "cum": 6561, "bytes": 6109}
+{"version": "d2.py", "n": 30, "mean": 200.7, "success": 0.767, "land": 0.767, "phys": 7889, "cum": 14450, "bytes": 6048}
+{"version": "d3.py", "n": 40, "mean": 231.2, "success": 0.9, "land": 0.9, "phys": 10014, "cum": 24464, "bytes": 6177}
+{"version": "d3.py", "n": 40, "mean": 221.4, "success": 0.775, "land": 0.8, "phys": 12321, "cum": 36785, "bytes": 6177}
+{"version": "d3.py:\u91cd\u770b", "n": 0, "phys": 2000, "cum": 38785, "bytes": 6177}
+{"version": "d4.py", "n": 35, "mean": 218.0, "success": 0.829, "land": 0.829, "phys": 8831, "cum": 47616, "bytes": 6166}

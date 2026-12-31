@@ -64,4 +64,19 @@ def draw():
         ax.text(x,-9,T_(n),ha="center")
     ax.axhline(ref,color="#6b6a64",ls="--",lw=1.2);ax.text(-.25,ref+5,T_(f"Same rules with exact state: {ref:.1f} / 同一套规则拿到准确状态量：{ref:.1f}"),color="#52514c")
     ax.set_xticks([]);ax.set_ylim(0,112);ax.set_ylabel(T_("Success rate (%) / 成功率（%）"));ax.set_title(T_("All three see only the image (dots: random seeds) / 三者都只看画面（黑点：各随机种子）"));save("6_hybrid")
+    # 7 recovery on the new style; a code version is placed at the steps spent before it was written / 代码版本画在“写它之前用掉的步数”处
+    Q=collections.defaultdict(list)
+    for d in J("exp4_style/results/test4.jsonl"): Q[d["who"]].append(100*(d["R"]>=200))
+    at=[3,6,12,24,49];V=np.array([[np.mean(Q[f"retrain{k}@{a}k"]) for k in range(3)] for a in at]);cum={};last=0;xs=[]
+    for d in J("exp4_style/hl/ledger_day.jsonl"):
+        v=d["version"][:2]
+        if v not in cum: cum[v]=last
+        last=d["cum"]
+    vs=["d1","d2","d3","d4"];ys=[np.mean(Q["code-"+v]) for v in vs];xs=[cum[v]/1000 for v in vs]
+    fig,ax=plt.subplots(figsize=(7.5,3.8));G="#1a9e77"
+    ax.fill_between(at,V.min(1),V.max(1),color=G,alpha=.18,lw=0);ax.plot(at,V.mean(1),color=G,lw=2,marker="o",ms=5,label=T_("Retrain the hybrid's network (mean and range of 3 seeds) / 重训混合版的网络（三个种子的平均和范围）"))
+    ax.plot(xs,ys,color=CODE,lw=2,marker="o",ms=6,label=T_("Edit the pure pixel code / 修改纯代码画面版"))
+    for v,x,y in zip(vs,xs,ys): ax.annotate(v,(x,y),(0,8),textcoords="offset points",ha="center")
+    ax.set_xscale("log");tk=[1,3,6,12,24,49];ax.set_xticks(tk,[f"{t}k" for t in tk] if LANG=="en" else [f"{t} 千" for t in tk]);ax.minorticks_off();ax.set_ylim(0,104)
+    ax.set_xlabel(T_("Physics steps used on the new style (log) / 在新画面上用掉的物理步数（对数）"));ax.set_ylabel(T_("Success rate (%) / 成功率（%）"));ax.legend(frameon=False,loc="lower right",fontsize=9);ax.set_title(T_("New picture style: both start from 0% / 换画面风格：两边都从 0% 开始"));save("7_style_recovery")
 for LANG in ("en","zh"): draw()
