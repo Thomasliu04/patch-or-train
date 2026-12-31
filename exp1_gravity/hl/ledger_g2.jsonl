@@ -1,0 +1,6 @@
+{"mean": 194.9, "min": -196.2, "p10": -62.8, "success": 0.8, "land": 0.8, "crash": 0, "out": 2, "timeout": 1, "steps": 6653, "n": 15, "version": "v4.py", "g": -2.0, "cum_steps": 6653, "bytes": 503}
+{"version": "trace:hl/v4.py", "steps": 1000, "n": 0, "cum_steps": 7653}
+{"mean": 283.4, "min": 33.4, "p10": 266.0, "success": 0.933, "land": 0.933, "crash": 0, "out": 0, "timeout": 1, "steps": 9938, "n": 15, "version": "g2_v5.py", "g": -2.0, "cum_steps": 17591, "bytes": 654}
+{"mean": 291.5, "min": 260.8, "p10": 277.4, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 9237, "n": 15, "version": "g2_v6.py", "g": -2.0, "cum_steps": 26828, "bytes": 687}
+{"mean": 275.3, "min": -177.5, "p10": 264.1, "success": 0.967, "land": 0.967, "crash": 0, "out": 1, "timeout": 0, "steps": 17864, "n": 30, "version": "g2_v6.py", "g": -2.0, "cum_steps": 44692, "bytes": 687}
+{"mean": 291.2, "min": 273.4, "p10": 275.0, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 3391, "n": 6, "version": "g2_v7.py", "g": -2.0, "cum_steps": 48083, "bytes": 678}

@@ -1,0 +1,8 @@
+{"mean": 112.6, "min": -48.6, "p10": -15.7, "success": 0.45, "land": 0.45, "crash": 11, "out": 0, "timeout": 0, "steps": 3676, "n": 20, "version": "v4.py", "g": -14.0, "cum_steps": 3676, "bytes": 503}
+{"mean": 210.4, "min": -104.4, "p10": 26.8, "success": 0.8, "land": 0.8, "crash": 3, "out": 0, "timeout": 1, "steps": 6100, "n": 20, "version": "g14_v5.py", "g": -14.0, "cum_steps": 9776, "bytes": 485}
+{"mean": 235.8, "min": -121.9, "p10": 216.9, "success": 0.95, "land": 0.95, "crash": 1, "out": 0, "timeout": 0, "steps": 5474, "n": 20, "version": "g14_v6.py", "g": -14.0, "cum_steps": 15250, "bytes": 593}
+{"mean": 229.8, "min": -12.1, "p10": 215.2, "success": 0.94, "land": 0.94, "crash": 3, "out": 0, "timeout": 0, "steps": 14982, "n": 50, "version": "g14_v7.py", "g": -14.0, "cum_steps": 30232, "bytes": 644}
+{"version": "trace:hl/g14_v7.py", "steps": 282, "n": 0, "cum_steps": 30514}
+{"version": "trace:hl/g14_v7.py", "steps": 176, "n": 0, "cum_steps": 30690}
+{"mean": 223.6, "min": -103.9, "p10": 99.4, "success": 0.867, "land": 0.889, "crash": 4, "out": 1, "timeout": 0, "steps": 12901, "n": 45, "version": "g14_v8.py", "g": -14.0, "cum_steps": 43591, "bytes": 624}
+{"mean": 245.6, "min": 204.5, "p10": 215.4, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 5293, "n": 18, "version": "g14_v9.py", "g": -14.0, "cum_steps": 48884, "bytes": 576}

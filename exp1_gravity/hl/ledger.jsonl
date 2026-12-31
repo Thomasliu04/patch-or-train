@@ -1,0 +1,7 @@
+{"mean": -220.2, "min": -421.7, "p10": -366.3, "success": 0.1, "land": 0.1, "crash": 1, "out": 8, "timeout": 0, "steps": 1660, "n": 10, "version": "v0.py", "g": -10.0, "cum_steps": 1660, "bytes": 154}
+{"mean": -94.8, "min": -135.0, "p10": -123.1, "success": 0.0, "land": 0.0, "crash": 5, "out": 5, "timeout": 0, "steps": 1775, "n": 10, "version": "v1.py", "g": -10.0, "cum_steps": 3435, "bytes": 272}
+{"mean": 71.3, "min": 12.2, "p10": 28.7, "success": 0.1, "land": 0.1, "crash": 9, "out": 0, "timeout": 0, "steps": 1890, "n": 10, "version": "v2.py", "g": -10.0, "cum_steps": 5325, "bytes": 354}
+{"mean": 271.3, "min": 261.2, "p10": 262.4, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 2683, "n": 10, "version": "v3.py", "g": -10.0, "cum_steps": 8008, "bytes": 421}
+{"mean": 256.3, "min": 232.7, "p10": 241.3, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 2891, "n": 10, "version": "v4.py", "g": -10.0, "cum_steps": 10899, "bytes": 503}
+{"mean": 257.4, "min": 27.3, "p10": 234.7, "success": 0.96, "land": 0.96, "crash": 2, "out": 0, "timeout": 0, "steps": 13607, "n": 50, "version": "v3.py", "g": -10.0, "cum_steps": 24506, "bytes": 421}
+{"mean": 274.1, "min": 239.8, "p10": 252.7, "success": 1.0, "land": 1.0, "crash": 0, "out": 0, "timeout": 0, "steps": 14049, "n": 50, "version": "v4.py", "g": -10.0, "cum_steps": 38555, "bytes": 503}

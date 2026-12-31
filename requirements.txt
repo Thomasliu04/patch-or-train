@@ -1,0 +1,6 @@
+gymnasium[box2d]==1.4.0
+stable-baselines3==2.9.2
+torch==2.16.0
+numpy==2.6.0
+opencv-python-headless
+matplotlib
