@@ -132,6 +132,34 @@ Each PPO run made 1M decisions, up to 4M physics steps. The pixel code used abou
 
 **The same translation also rescued the hybrid without any retraining.** Placed in front of the unchanged experiment 3 network, it gave 81.3% (80.0%, 82.5%, 81.5%), about the same as 49k steps of retraining.
 
+## Discussion: what belongs in code, and what belongs in a model
+
+This section comes from discussing the results afterwards. It is our reading, not something the experiments prove, and untested points are marked.
+
+**1. Fixed things suit code.** In a Moon landing, gravity, thrust, the lander's shape and the target are mostly known, so a network need not rediscover them by trial and error. [Apollo's descent guidance](https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf) used explicit equations, with targets loaded into the onboard computer before launch. This setting therefore favours rule code from the start.
+
+**2. "Fixed" assumes the author foresaw everything that can change.** Here, a gravity change took the rules from 100% to 46%, and a new picture style took them to 0%. In real life, [HAKUTO-R](https://www.space.com/moon-lander-ispace-hakuto-r-crash-lunar-terrain) passed over a crater rim, its software judged the altitude reading to be wrong, and it crashed after believing it had reached the surface while still about 5 km up.
+
+**3. Write down what you can explain, and learn what you cannot.** Which part is larger depends on the task. There are at least two ways to mix them:
+
+| Mix | Code does | Network does | Status |
+|---|---|---|---|
+| Network sees | Decisions | Reads the state from the image | Experiment 3, 95.3% |
+| Network fine-tunes (residual RL) | Main decision framework | Small corrections to the code's actions | Not tried |
+
+**4. When the rules are clear, a large model mainly adds speed, not intelligence.** Once written, the rules run without any large model. Intelligence more likely matters when rules fail. Finding that the pixel code's real problem was its tilt estimate, or thinking to "translate" the new images back to the old style, took diagnosis rather than copying known rules.
+
+| Stage | How strong a model it may need |
+|---|---|
+| Running finished rules | No large model |
+| Turning clear rules into code | A small model may be enough (untested) |
+| Finding causes of failure and new ideas | A stronger model may help (untested) |
+
+**Worth testing next:**
+
+- Give a small and a strong model the same two jobs: write the state rules, and repair the code after the style change. Compare success, number of revisions and token cost. All code here came from one model, so no conclusion is possible yet.
+- Add random wind and thrust errors, then compare pure rules, pure PPO, and rules plus small learned corrections.
+
 ## Limitations
 
 - **In experiment 4, one agent played every part.** Claude designed the new style and wrote both fixes, so it already knew how the images were drawn, including the lander's colours. A less familiar change could be harder to fix in code.
