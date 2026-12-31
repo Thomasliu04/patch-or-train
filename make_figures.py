@@ -45,9 +45,9 @@ def draw():
     fig,ax=plt.subplots(figsize=(7.5,3.4))
     for i,(n,c,k) in enumerate((("Rule code / 规则代码",CODE,"code"),("PPO",NN,"ppo"))):
         for j,o in enumerate(("state","pixel")):
-            v=r(f"{k}-{o}")
+            v=r("ppo-g99-state" if (k,o)==("ppo","state") else f"{k}-{o}")
             if not v: continue
-            x=j+(i-.5)*.4;ax.bar(x,np.mean(v),.36,color=c,label=T_(n) if j==0 else None);ax.text(x,max(v)+2,f"{np.mean(v):.1f}",ha="center")
+            x=j+(i-.5)*.4;ax.bar(x,np.mean(v),.36,color=c,label=T_(n) if j==0 else None);ax.text(x,max(v)+2.5,f"{np.mean(v):.1f}",ha="center")
             if len(v)>1:ax.scatter([x]*len(v),v,s=16,color="#333",zorder=3)
     ax.set_xticks([0,1],[T_("8 state numbers / 8 个状态量"),T_("120x80 image / 只看画面")]);ax.set_ylim(0,118);ax.grid(axis="x",visible=False);ax.set_ylabel(T_("Success rate (%) / 成功率（%）"));ax.legend(frameon=False,loc="upper right",ncols=2);ax.set_title(T_("Same physics, different inputs (dots: PPO seeds)\n同一套物理，不同输入（黑点：PPO 各种子）"));save("4_state_vs_pixels")
     # 5 rule-code iterations on pixels

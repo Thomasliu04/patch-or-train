@@ -7,13 +7,13 @@
 - **PPO** trains a neural network with gradients.
 - **Rule code** is a short program. An AI coding agent reads its failures and rewrites it, with no gradients.
 
-> **In progress:** pixel PPO is still training, so its scores in experiment 2 are missing.
-
 ## Summary
 
 - **Gravity changed, no adaptation:** PPO was sturdier under heavier gravity (65.5% against 46.0% success at -14).
 - **After about 49k steps of adaptation:** the rule code recovered better (95.0% against 78.0% at -14, 98.5% against 68.2% at -2).
-- **Images instead of numbers:** the rule code dropped from 97.0% to 87.0%, and took far more work to write.
+- **Images instead of numbers:** both got worse, and the code stayed ahead (87.0% against 56.5%). We had guessed its advantage would disappear. On these simple images it did not, but the code took far more work to write.
+
+These are small experiments on one simple environment, with a single rule-code run. Treat them as a hint, not a general result.
 
 ## Motivation
 
@@ -58,7 +58,17 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 
 ## Results 2: numbers or pixels
 
-**The rule code dropped from 97.0% to 87.0%.** PPO scores will be added when training ends.
+**Both got worse with images, and the rule code stayed ahead.** We had guessed the code's advantage would disappear here. It did not.
+
+| Success over 200 test episodes | 8 state numbers | 120×80 image |
+|---|---:|---:|
+| Rule code | 97.0% | 87.0% |
+| PPO, mean of 3 seeds | 79.3% | 56.5% |
+| PPO, each seed | 60.5%, 78.5%, 99.0% | 54.0%, 57.0%, 58.5% |
+
+Each PPO run made 1M decisions, up to 4M physics steps. The pixel code used about 147k physics steps across all its versions.
+
+**State PPO was run twice.** With experiment 1's discount of 0.999 it scored 54.0%, 100% and 27.0% (mean 60.3%), often hovering until time ran out. Because each decision now spans 4 frames, we then reran it with 0.99, the value the pixel version uses. The table and chart show that second run, which is the more favourable one for PPO.
 
 ![State vs pixels](figures/en/4_state_vs_pixels.png)
 
@@ -74,7 +84,7 @@ A reinforcement learning course describes policy iteration as "evaluate, improve
 - **The agent had prior knowledge.** Claude knew this environment and control basics beforehand, so 8k against 690k steps is not a fair from-scratch comparison. It did not open the built-in controller's source.
 - **The pixel code had extra help.** It started from the state version's rules and used known physics constants and the lander's outline. True positions were also printed once to check the renderer, which exposed the tilt error. PPO got none of this.
 - **The images are simple.** One bright lander on a dark background is far easier than a photo.
-- **PPO was barely tuned.** The pixel version used a small network and a limited budget because only a 4-core CPU was available.
+- **PPO was barely tuned, and its seeds vary a lot in experiment 2.** The pixel version used a small network, because only a 4-core CPU was available, and its training scores rose slowly to the end. More training or tuning could raise it.
 - **-14 and -2 were chosen after seeing the no-adaptation scores**, because both sides dropped there. -14 is outside Gymnasium's allowed range and was set directly.
 - **Only environment steps are counted.** The agent's tokens were not measured.
 
@@ -93,7 +103,8 @@ python train_ppo.py 1 1000000            # train PPO
 
 cd ../exp2_pixels
 python test2.py code-pixel 0 1 20        # 20 test episodes from pixels
-python train_pix.py 1 1 1000000          # train pixel PPO, over an hour on CPU
+python train_pix.py 1 1 1000000          # pixel PPO, about 80 minutes on 4 cores with 3 seeds in parallel
+python train_pix.py 0 1 1000000 g99      # state PPO, discount 0.99
 ```
 
 Test scripts append to `results/*.jsonl`.
