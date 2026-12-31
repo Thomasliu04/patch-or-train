@@ -1,5 +1,5 @@
 """实验二正式测试（每动作 4 帧，测试种子）。python test2.py <选手> <分片> <总片数> [局数]
-选手：code-state | code-pixel | ppo-state1..3 | ppo-pixel1..3 | random-pixel"""
+选手：code-state | code-pixel | ppo-state1..3 | ppo-g99-state1..3 | ppo-pixel1..3 | random-pixel"""
 import sys,json,importlib.util,os
 from pixenv import *
 import torch;torch.set_num_threads(1)
@@ -12,7 +12,7 @@ def player(w):
     if w=="code-pixel": m=loadpy("hl/p20.py");return 1,m.make
     from stable_baselines3 import PPO
     import train_pix_net                                       # 自定义 CNN 类
-    pix="pixel" in w;f=f"runs/{'pix' if pix else 'st'}{w[-1]}/final"
+    pix="pixel" in w;f=f"runs/{'pix' if pix else 'sg' if 'g99' in w else 'st'}{w[-1]}/final"
     if not os.path.exists(f+".zip"): f=f"models/{w}"
     m=PPO.load(f,device="cpu",custom_objects=dict(learning_rate=0,lr_schedule=lambda _:0,clip_range=lambda _:0));return int(pix),lambda:(lambda o:m.predict(o,deterministic=True)[0])
 if __name__=="__main__":

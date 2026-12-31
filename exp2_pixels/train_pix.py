@@ -26,6 +26,9 @@ class CB(BaseCallback):
 if pix:   # Zoo 的 Atari 配置（lr/clip 线性衰减），加奖励归一化（奖励上百分，和卷积特征共享会不稳）
     v=VecNormalize(DummyVecEnv([lambda:Monitor(make(1,4)) for _ in range(8)]),norm_obs=False,gamma=.99)
     m=PPO("CnnPolicy",v,policy_kwargs=dict(features_extractor_class=SmallCNN),n_steps=128,batch_size=256,n_epochs=4,learning_rate=lambda p:2.5e-4*p,clip_range=lambda p:.1*p,ent_coef=.01,vf_coef=.5,gamma=.99,seed=seed,device="cpu")
+elif len(sys.argv)>4:   # 补充：状态版，但折扣率与画面版相同（0.99）。原配置的 0.999 按“每决策 4 帧”算偏长
+    name=name.replace('st','sg');os.makedirs(name,exist_ok=True)
+    m=PPO("MlpPolicy",DummyVecEnv([lambda:Monitor(make(0,4)) for _ in range(16)]),n_steps=1024,batch_size=64,gae_lambda=.98,gamma=.99,n_epochs=4,ent_coef=.01,seed=seed,device="cpu")
 else:     # 与实验一相同的 LunarLander 配置
     m=PPO("MlpPolicy",DummyVecEnv([lambda:Monitor(make(0,4)) for _ in range(16)]),n_steps=1024,batch_size=64,gae_lambda=.98,gamma=.999,n_epochs=4,ent_coef=.01,seed=seed,device="cpu")
 T=time.time();m.learn(N,callback=CB());m.save(name+"/final");json.dump(dict(sec=time.time()-T,dec=m.num_timesteps),open(name+"/time.json","w"))
